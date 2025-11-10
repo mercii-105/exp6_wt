@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cake Shop Order</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Header */
+    .header {
+      background: #b71c1c;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    /* Cake list section */
+    .cakes {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .cake {
+      text-align: center;
+      width: 200px;
+    }
+
+    .cake img {
+      width: 180px;
+      height: 150px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .cake p {
+      margin: 8px 0 0;
+      font-weight: bold;
+    }
+
+    /* Order Form */
+    .order-box {
+      background: white;
+      width: 350px;
+      margin: 0 auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .order-box h3 {
+      color: #0d47a1;
+      margin-bottom: 15px;
+    }
+
+    .order-box input {
+      width: 90%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .order-box button {
+      width: 95%;
+      padding: 10px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .place-btn {
+      background: #1976d2;
+      color: white;
+    }
+
+    .place-btn:hover {
+      background: #0d47a1;
+    }
+
+    .bill-btn {
+      background: #2e7d32;
+      color: white;
+      display: none;
+    }
+
+    .bill-btn:hover {
+      background: #1b5e20;
+    }
+
+    /* Result Section */
+    #result {
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">CAKE SHOP</div>
+
+  <!-- Cake Images -->
+  <div class="cakes">
+    <div class="cake">
+      <img src="https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSD5rrJ5_D08N_jjolduzmrxUViX9_2Z7-LeDH6W6Smbh-NBtjAJ90QpPf7AMcBeOwlm6tzc1PQnKLATaHl0L-Lzi4LkjG04_bQu0aA-IDuvQzh9XQtjwCrLg" alt="Rainbow Cake">
+      <p>Rainbow Cake – Rs. 1000</p>
+    </div>
+    <div class="cake">
+      <img src="https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQTDchoO9HILEfMiGNI5d0CL0uge1ToYIO7R78BVFL8Wu7LDFY4QlegJ4Nt02enIbAO6YK_G_E2-K2rVXAXeTIBLdw7nh_38RVb-yj2pI5K" alt="Chocolate Cake">
+      <p>Chocolate Cake – Rs. 700</p>
+    </div>
+    <div class="cake">
+      <img src="https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTATDEBq0dBe9sh4rdeccA1k9UpUSmA0Kh007G2HHx-wLtaL-48bo4zVKcuHpcl8B18FSpMfMJXIL5XmEqqSJRSwoPjpUx3yw" alt="Red Velvet Cake">
+      <p>Red Velvet Cake – Rs. 900</p>
+    </div>
+    <div class="cake">
+      <img src="https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSrcFp-rPbwz8Qh1-xUHZimYutgyFShu1BfIRGT6WzH3uNVR1u4FhvsPM-0Yok0LiRvHPvjff-TAqb47CgFpsYL6E8YN_Rci3rh-XwFvEY" alt="Black Forest Cake">
+      <p>Black Forest Cake – Rs. 600</p>
+    </div>
+  </div>
+
+  <!-- Order Section -->
+  <div class="order-box">
+    <h3>Order Cake</h3>
+    <input type="number" id="rainbow" placeholder="Rainbow Cake (Quantity)" min="0">
+    <input type="number" id="chocolate" placeholder="Chocolate Cake (Quantity)" min="0">
+    <input type="number" id="redvelvet" placeholder="Red Velvet Cake (Quantity)" min="0">
+    <input type="number" id="blackforest" placeholder="Black Forest Cake (Quantity)" min="0">
+
+    <button class="place-btn" id="placeOrder">Place Order</button>
+    <button class="bill-btn" id="showBill">Purchase Order Bill!!!</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    $(document).ready(function () {
+      let total = 0;
+
+      // On Place Order
+      $("#placeOrder").click(function () {
+        let rainbow = parseInt($("#rainbow").val()) || 0;
+        let chocolate = parseInt($("#chocolate").val()) || 0;
+        let redvelvet = parseInt($("#redvelvet").val()) || 0;
+        let blackforest = parseInt($("#blackforest").val()) || 0;
+
+        // Prices
+        let rainbowPrice = 1000;
+        let chocolatePrice = 700;
+        let redvelvetPrice = 900;
+        let blackforestPrice = 600;
+
+        // Calculation
+        total = (rainbow * rainbowPrice) + 
+                (chocolate * chocolatePrice) + 
+                (redvelvet * redvelvetPrice) + 
+                (blackforest * blackforestPrice);
+
+        if (total === 0) {
+          alert("⚠️ Please enter at least one cake quantity!");
+          $("#result").html("");
+          $("#showBill").hide();
+        } else {
+          $("#result").html("Order placed successfully! Click below to view bill.");
+          $("#showBill").show();
+        }
+      });
+
+      // On Show Bill
+      $("#showBill").click(function () {
+        $("#result").html("✅ Total Price: Rs. " + total);
+      });
+    });
+  </script>
+
+</body>
+</html>
